@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="no-referrer">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Malvinas TikTok API - Autorización</title>
+
+    <style>
+        body {
+            background: #101010;
+            color: #ffffff;
+            font-family: Arial, sans-serif;
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .panel {
+            max-width: 600px;
+            margin: auto;
+            padding: 35px;
+            border: 1px solid #c9a227;
+            border-radius: 12px;
+        }
+
+        h1, h2 {
+            color: #c9a227;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="panel">
+        <h1>⚖ Estudio Jurídico Malvinas</h1>
+        <h2>Malvinas TikTok API</h2>
+
+        <p id="status">Verificando respuesta de TikTok...</p>
+
+        <p>Entorno de pruebas Sandbox.</p>
+        <p>No se realizará ninguna publicación automática.</p>
+    </div>
+
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const status = document.getElementById("status");
+
+        const code = params.get("code");
+        const state = params.get("state");
+        const error = params.get("error");
+
+        history.replaceState(null, "", window.location.pathname);
+
+        if (error) {
+            status.textContent =
+                "La autorización no pudo completarse.";
+        } else if (code && state) {
+            status.textContent =
+                "Respuesta recibida. Validación del backend pendiente.";
+        } else {
+            status.textContent =
+                "Página de retorno OAuth disponible.";
+        }
+    </script>
+</body>
+</html>
