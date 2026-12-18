@@ -1,80 +1,25 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="referrer" content="no-referrer">
-<meta name="robots" content="noindex,nofollow">
-<title>Malvinas TikTok API</title>
-<style>
-body {
-    background: #111;
-    color: #d4af37;
-    font-family: Arial, sans-serif;
-    text-align: center;
-    padding: 40px;
-}
-textarea {
-    width: 90%;
-    max-width: 600px;
-    height: 120px;
-}
-button {
-    padding: 12px 20px;
-    margin: 15px;
-    cursor: pointer;
-}
-</style>
-</head>
-<body>
-
-<h1>⚖ Estudio Jurídico Malvinas</h1>
-<h2>Malvinas TikTok API</h2>
-<p>Entorno de pruebas Sandbox</p>
-
-<p id="status">Esperando autorización de TikTok.</p>
-
-<div id="result" hidden>
-    <textarea id="response" readonly></textarea>
-    <br>
-    <button id="copy">Copiar respuesta OAuth</button>
-    <button id="clear">Borrar respuesta</button>
-</div>
-
-<p>No se realizará ninguna publicación automática.</p>
-
+<!doctype html><html lang="es-AR"><head><meta charset="utf-8">
+<meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Conexión de TikTok · Malvinas</title>
 <script>
-const params = new URLSearchParams(window.location.search);
-const code = params.get("code");
-const state = params.get("state");
-const error = params.get("error");
-
-history.replaceState(null, "", window.location.pathname);
-
-if (error) {
-    document.getElementById("status").textContent =
-        "Autorización rechazada o interrumpida.";
-} else if (code && state) {
-    document.getElementById("status").textContent =
-        "Respuesta recibida. Validación pendiente en el backend.";
-
-    document.getElementById("response").value =
-        JSON.stringify({code, state});
-
-    document.getElementById("result").hidden = false;
-}
-
-document.getElementById("copy").onclick = async () => {
-    await navigator.clipboard.writeText(
-        document.getElementById("response").value
-    );
-};
-
-document.getElementById("clear").onclick = () => {
-    document.getElementById("response").value = "";
-    document.getElementById("result").hidden = true;
-};
-</script>
-
-</body>
-</html>
+const params=new URLSearchParams(location.search);
+history.replaceState(null,'',location.pathname);
+</script></head>
+<body style="background:#122439;color:white;font:20px system-ui;padding:10vw">
+<h1>Estudio Jurídico Malvinas</h1><p role="status">Verificando el retorno de TikTok…</p>
+<a style="color:#f5d69e" href="./">Volver al inicio</a>
+<script src="conexion.js"></script>
+<script>
+(async()=>{
+ try{
+  const code=params.get('code'),state=params.get('state');
+  if(params.has('error')||!code||!state)throw Error();
+  const result=await request('retorno',JSON.stringify({code,state}),{'Content-Type':'application/json'});
+  if(result.connected!==true)throw Error();
+  location.replace('panel.html')
+ }catch{
+  sessionStorage.removeItem('malvinas.panel');
+  document.querySelector('p').textContent='La autorización no se pudo confirmar. No se envió ningún video.'
+ }
+})()
+</script></body></html>

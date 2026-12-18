@@ -1,0 +1,46 @@
+<!doctype html><html lang="es-AR"><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Malvinas · Envío a TikTok</title>
+<style>
+*{box-sizing:border-box}body{background:#f4f2ed;color:#15273b;margin:0;font:18px/1.5 system-ui}header{background:#122439;color:white;padding:18px 5%;display:flex;justify-content:space-between;flex-wrap:wrap}a{color:#f5d69e}main{max-width:1100px;padding:3vh 4%;margin:auto;display:grid;grid-template-columns:1.6fr 1fr;gap:5%}h1{font:42px Georgia;margin:12px 0}strong{color:#785221}button,input{font:inherit;max-width:100%}button,::file-selector-button{background:#16364d;color:white;padding:12px 16px;border:none;border-radius:8px;cursor:pointer}button:disabled{opacity:.45;cursor:default}video{width:100%;aspect-ratio:9/16;max-height:76vh;background:#112337;border-radius:18px}label,small{display:block;margin:18px 0}input[type=checkbox]{width:20px;height:20px}output{display:block;padding:12px;background:#fff;border-left:4px solid #be9149;margin:16px 0} @media(max-width:720px){main{display:flex;flex-direction:column}video{max-height:45vh}}
+</style>
+<header>Estudio Jurídico Malvinas · TikTok Sandbox<a href="https://alanhassna.github.io/malvinas-tiktok-api/" target="_blank" rel="noreferrer">alanhassna.github.io/malvinas-tiktok-api/</a></header>
+<main><div><strong>LOGIN KIT · user.info.basic</strong><h1 id="name">Consultando perfil…</h1>
+<p>Sesión OAuth existente · Publicación directa desactivada</p>
+<strong>CONTENT POSTING API · video.upload</strong>
+<h2>Enviar a la bandeja de TikTok</h2>
+<input id="file" aria-label="Elegir video" type=file accept="video/mp4" disabled>
+<small>MP4 con video H.264 · hasta 64 MB. Revisá la vista previa y el perfil. Para terminar la edición o publicar tendrás que abrir la notificación en TikTok.</small>
+<label><input type=checkbox id="ok" disabled> Revisé este video y autorizo enviarlo a la bandeja de la cuenta indicada.</label>
+<button disabled id="send">Enviar a TikTok</button><output id="msg">Esperando verificación</output><button hidden id="poll">Consultar estado</button></div>
+<video controls playsinline></video></main>
+<script src="conexion.js"></script><script>
+const $=s=>document.querySelector(s),file=$('#file'),ok=$('#ok'),send=$('#send'),msg=$('#msg'),v=$('video'),poll=$('#poll')
+let digest,url
+const call=request;
+function stop(){msg.textContent='No se pudo verificar la operación. No vuelvas a enviar. Revisá la sesión y la bandeja.';file.disabled=send.disabled=ok.disabled=poll.disabled=true}
+call('perfil').then(r=>{$('#name').textContent=r.name;file.disabled=false;msg.textContent='Elegí un video para revisar.'}).catch(stop)
+file.onchange=async()=>{
+ ok.checked=false;ok.disabled=send.disabled=true;digest=null
+ if(url)URL.revokeObjectURL(url)
+ v.removeAttribute('src');v.load()
+ const f=file.files[0];if(!f||f.size>64000000){msg.textContent='Elegí un MP4 de hasta 64 MB';return}
+ const hash=await crypto.subtle.digest('SHA-256',await f.arrayBuffer())
+ if(file.files[0]!==f)return
+ digest=Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,'0')).join('')
+ v.src=url=URL.createObjectURL(f)
+}
+v.onloadeddata=()=>{if(digest){ok.disabled=false;msg.textContent='Vista previa lista · '+v.duration.toFixed(1)+' segundos'}}
+v.onerror=()=>{ok.disabled=send.disabled=true;msg.textContent='No se pudo reproducir el archivo'}
+ok.onchange=()=>send.disabled=!ok.checked
+async function statusCheck(){
+ poll.disabled=true
+ const s=(await call('estado')).status
+ msg.textContent=s==='SEND_TO_USER_INBOX'?'TikTok confirmó el envío a la bandeja. Verificá la notificación en la app.':'Estado informado por TikTok · '+s
+ poll.hidden=!['PROCESSING_UPLOAD','PROCESSING_DOWNLOAD'].includes(s);poll.disabled=false
+}
+send.onclick=async()=>{
+ if(!ok.checked||!digest)return
+ file.disabled=ok.disabled=send.disabled=true;v.pause();msg.textContent='Consultando la operación con TikTok…'
+ try{await call('enviar',file.files[0],{'X-Approval':'inbox','X-Digest':digest});await statusCheck()}catch{stop()}
+}
+poll.onclick=()=>statusCheck().catch(stop)
+</script></html>
