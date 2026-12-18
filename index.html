@@ -161,5 +161,22 @@ if(connect)connect.onclick=async()=>{
 
     </main>
 
+<script>
+if(location.search==='?modo=escritorio'&&window.opener){
+ const localOrigin='http://127.0.0.1:3766';
+ connect.onclick=()=>{
+  document.getElementById('aviso').textContent='Solicitando autorización de Sandbox…';
+  window.opener.postMessage({type:'inicio'},localOrigin)
+ };
+ addEventListener('message',e=>{
+  if(e.origin!==localOrigin||e.source!==window.opener||e.data?.type!=='autorizar')return;
+  const u=new URL(e.data.url);
+  if(u.origin==='https://www.tiktok.com'&&u.pathname==='/v2/auth/authorize/'&&u.searchParams.get('redirect_uri')===location.origin+'/malvinas-tiktok-api/callback.html'&&u.searchParams.get('scope')==='user.info.basic,video.upload'){
+   sessionStorage.setItem('malvinas.desktop',u.searchParams.get('state'));
+   location.assign(u.href)
+  }
+ })
+}
+</script>
 </body>
 </html>

@@ -14,6 +14,13 @@ history.replaceState(null,'',location.pathname);
  try{
   const code=params.get('code'),state=params.get('state');
   if(params.has('error')||!code||!state)throw Error();
+  if(sessionStorage.getItem('malvinas.desktop')===state){
+   sessionStorage.removeItem('malvinas.desktop');
+   if(!window.opener)throw Error();
+   window.opener.postMessage({type:'retorno',code,state},'http://127.0.0.1:3766');
+   document.querySelector('p').textContent='Consultá el resultado en el panel de Linux.';
+   return
+  }
   if(sessionStorage.getItem('malvinas.web')==='1'){
    sessionStorage.removeItem('malvinas.web');
    const panel=sessionStorage.getItem('malvinas.panel');
