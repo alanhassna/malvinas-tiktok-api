@@ -1,5 +1,5 @@
 <!doctype html><html lang="es-AR"><head><meta charset="utf-8">
-<meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="origin"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Conexión de TikTok · Malvinas</title>
 <script>
 const params=new URLSearchParams(location.search);
@@ -14,6 +14,18 @@ history.replaceState(null,'',location.pathname);
  try{
   const code=params.get('code'),state=params.get('state');
   if(params.has('error')||!code||!state)throw Error();
+  if(sessionStorage.getItem('malvinas.web')==='1'){
+   sessionStorage.removeItem('malvinas.web');
+   const panel=sessionStorage.getItem('malvinas.panel');
+   if(!panel)throw Error();
+   const form=document.createElement('form');
+   form.method='post';form.action=baseLocal+'/web/retorno';
+   for(const [name,value] of Object.entries({panel,code,state})){
+    const field=document.createElement('input');
+    field.type='hidden';field.name=name;field.value=value;form.append(field)
+   }
+   document.body.append(form);form.submit();return
+  }
   const result=await request('retorno',JSON.stringify({code,state}),{'Content-Type':'application/json'});
   if(result.connected!==true)throw Error();
   location.replace('panel.html')

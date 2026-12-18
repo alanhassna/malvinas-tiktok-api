@@ -84,6 +84,7 @@
 
         <button type="button" id="conectar" style="cursor:pointer;padding:16px 32px;border:0;border-radius:9px;background:#e7c261;color:#151515;font:bold 18px Arial">Conectar con TikTok</button>
         <p role="status" id="aviso">Sandbox · Login Kit · Perfil básico y envío a bandeja.<br>La publicación se completa manualmente en TikTok.</p>
+        <button hidden id="local" type="button" style="padding:14px;background:white;color:#151515;border-radius:8px;cursor:pointer">Continuar en este equipo · Linux Sandbox</button>
         <noscript>Activá JavaScript en Chromium para conectar con TikTok.</noscript>
         <script>
 'use strict';
@@ -105,6 +106,7 @@ if(connect)connect.onclick=async()=>{
  let etapa='almacenamiento';
  try{
   sessionStorage.setItem('malvinas.panel',Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,'0')).join(''));
+  sessionStorage.removeItem('malvinas.web');
   etapa='red';
   const u=new URL((await request('inicio')).url);
   etapa='respuesta';
@@ -118,6 +120,19 @@ if(connect)connect.onclick=async()=>{
   aviso.textContent=errores[e.message] || (etapa==='almacenamiento'?'Habilitá JavaScript y el almacenamiento de sesión para este sitio.':etapa==='respuesta'?'Se bloqueó una dirección de autorización inesperada.':e.name==='TimeoutError'?'El servidor local no respondió en 15 segundos. Revisá la terminal de Linux.':'No se pudo contactar a 127.0.0.1:3765. Revisá el permiso de red local y que el servidor esté activo en Linux.');
   connect.textContent='Volver a conectar';
   connect.disabled=false
+  const local=document.querySelector('#local');
+  if(etapa==='red' && !errores[e.message]){
+   local.hidden=false;
+   local.onclick=()=>{
+    sessionStorage.setItem('malvinas.web','1');
+    const meta=document.createElement('meta');meta.name='referrer';meta.content='origin';document.head.append(meta);
+    const form=document.createElement('form');
+    form.method='post';form.action=baseLocal+'/web/inicio';
+    const field=document.createElement('input');
+    field.type='hidden';field.name='panel';field.value=sessionStorage.getItem('malvinas.panel');
+    form.append(field);document.body.append(form);form.submit()
+   }
+  }
  }
 }
 </script>
